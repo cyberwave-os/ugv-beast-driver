@@ -1,0 +1,75 @@
+/mqtt_bridge_node:
+  ros__parameters:
+    broker:
+      # Empty so CYBERWAVE_MQTT_HOST from edge-core wins.
+      host: ""
+      # Default; CYBERWAVE_MQTT_PORT from edge-core always overrides.
+      port: 8883
+      # username: ""
+      # password: ""
+      # Deprecated; true is rejected.
+      use_paho_direct: false
+      use_cyberwave: true
+    # Set via CYBERWAVE_API_KEY/CYBERWAVE_TOKEN from edge-core; never bake tokens in the image.
+    cyberwave_token: ""
+    topic_prefix: ""
+    prevent_duplicate_offers: true
+    # Robot camera settings (image_topic, resolution, fps) live in the robot mapping file.
+    webrtc:
+      auto_start: true
+      auto_start_delay_sec: 10.0
+      auto_start_retry_sec: 5.0
+      # Lower if Pi USB/network is congested; not auto-adapted.
+      fps: 15.0
+      # false = normal ICE; true = relay-only (breaks if TURN unreachable).
+      force_turn: false
+
+    # Operator override of the mapping's camera block (Pi 5 software encode; "" defers to mapping).
+    camera:
+      pixel_format: "mjpeg2rgb"
+      image_width: 1280
+      image_height: 720
+      fps: 30
+
+    # Kill-switch: if true, no upstream MQTT (telemetry/status/health) to cloud.
+    disable_all_upstream: false
+
+    # Command sub QoS: 0/1/2; 1 = reliable low-latency (recommended).
+    mqtt_command_qos: 1
+
+    mapping_reload_on_change: true
+    # Upstream ROS->MQTT publish rate (Hz); 0 disables. Also settable via MQTT_PUBLISH_RATE_LIMIT.
+    ros2mqtt_rate_limit: 5.0
+
+    disable_edge_joint_updates: false
+
+    # Robot mapping file loaded from config/mappings/{robot_id}.yaml (e.g. robot_ugv_beast_v1, default).
+    robot_id: "robot_ugv_beast_v1"
+
+    navigation:
+      frame_id: map
+      source_type: edge
+      navigate_to_pose_action: navigate_to_pose
+      follow_path_action: follow_path
+      # Pose feedback source (/odom or /amcl_pose).
+      # pose_topic: /odom
+      pose_topic_type: odom
+
+
+    sensors:
+      imu:
+        enabled: false
+        topic: /imu/data_raw
+        rate_hz: 10.0
+      lidar:
+        enabled: false
+        topic: /scan
+        rate_hz: 2.0
+        max_points: 720
+      zenoh:
+        enabled: false
+    battery:
+      max_age_s: 15.0
+    pose:
+      # Anchored pose requires wheel_odom -> map TF.
+      internal_fallback: false

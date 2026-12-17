@@ -1,0 +1,165 @@
+registry_id: waveshare/ugv-beast
+mqtt:
+  schema_version: 1
+  driver_family: python
+  twin:
+    command:
+      payload_schema_ref: TwinCommandPayload
+      description: Command ingress and management events
+      direction: subscribe
+      source_types:
+      - tele
+      command_input: true
+    navigate/command:
+      payload_schema_ref: TwinNavigationCommandSchema
+      description: ''
+      direction: subscribe
+      direction_notes: Server-owned live navigation; accepts_navigation_command validates
+        tele/edge and the cross-runtime stop exception
+    telemetry:
+      payload_schema_ref: TwinTelemetryPayload
+      description: Driver lifecycle and health snapshots
+      direction: both
+    position:
+      payload_schema_ref: TwinPositionPayload
+      description: ''
+      direction: both
+      source_types:
+      - edge
+      direction_notes: Physical state from this driver; subscribe with SDK consumers
+      command_input: false
+    rotation:
+      payload_schema_ref: TwinRotationPayload
+      description: ''
+      direction: both
+      source_types:
+      - edge
+      direction_notes: Physical state from this driver; subscribe with SDK consumers
+      command_input: false
+    battery/status:
+      payload_schema_ref: twin.battery.v1
+      description: ''
+      direction: both
+      source_types:
+      - edge
+      direction_notes: Physical state from this driver; subscribe with SDK consumers
+      command_input: false
+    navigate/status:
+      payload_schema_ref: NavigationStatusPayload
+      description: ''
+      direction: both
+      source_types:
+      - edge
+      direction_notes: Physical state from this driver; subscribe with SDK consumers
+      command_input: false
+  joint:
+    update:
+      payload_schema_ref: JointAggregatedPayload
+      description: ''
+      direction: both
+      source_types:
+      - tele
+      - edge
+      command_input: true
+      direction_notes: Physical state from this driver; subscribe with SDK consumers
+  commands:
+    supported:
+    - stop
+    - name: move_forward
+      continuous: true
+      args:
+      - name: linear_x
+        unit: m/s
+        type: number
+        minimum: 0
+      description: UGV Beast move forward
+    - name: move_backward
+      continuous: true
+      args:
+      - name: linear_x
+        unit: m/s
+        type: number
+        minimum: 0
+      description: UGV Beast move backward
+    - name: turn_left
+      continuous: true
+      args:
+      - name: angular_z
+        unit: rad/s
+        type: number
+        minimum: 0
+      description: UGV Beast turn left
+    - name: turn_right
+      continuous: true
+      args:
+      - name: angular_z
+        unit: rad/s
+        type: number
+        minimum: 0
+      description: UGV Beast turn right
+    - name: locomotion_velocity
+      args:
+      - name: velocity_command
+        type: object
+        required: true
+      description: UGV Beast locomotion velocity
+    - name: camera_servo
+      args:
+      - name: pan
+        unit: rad
+        type: number
+      - name: tilt
+        unit: rad
+        type: number
+      description: UGV Beast camera servo
+    - name: lights
+      args:
+      - name: pwm
+        type: number
+        minimum: 0
+        maximum: 255
+      description: UGV Beast lights
+    - name: take_photo
+      description: UGV Beast take photo
+    - name: battery_check
+      description: UGV Beast battery check
+    - name: status_query
+      description: UGV Beast status query
+    - name: start_video
+      description: UGV Beast start video
+    - name: stop_video
+      description: UGV Beast stop video
+    - name: start_audio
+      description: UGV Beast start audio
+    - name: stop_audio
+      description: UGV Beast stop audio
+    - name: start_speaker
+      description: UGV Beast start speaker
+    - name: stop_speaker
+      description: UGV Beast stop speaker
+    - name: set_volume
+      args:
+      - name: volume
+        type: number
+        minimum: 0
+        maximum: 1
+      - name: sensor
+        type: string
+      description: UGV Beast set volume
+    - name: set_camera_format
+      args:
+      - name: pixel_format
+        type: string
+      - name: width
+        type: integer
+        minimum: 1
+      - name: height
+        type: integer
+        minimum: 1
+      - name: fps
+        type: number
+        minimum: 1
+        maximum: 30
+      description: UGV Beast set camera format
+    - name: estop
+      description: UGV Beast estop
